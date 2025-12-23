@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "version": "1.0",
-    "total_points": 64,
-    "passing_grade": 40,
+    "version": "2.0",
+    "total_points": 48,
+    "passing_grade": 30,
     "tech_stack": {
-      "frontend": "Next.js",
-      "backend": "Express",
-      "database": "MongoDB"
+      "frontend": "React/Next.js with TypeScript",
+      "backend": "Express/Node.js with TypeScript",
+      "database": "MongoDB with Mongoose"
     },
     "grading_folder_structure": {
       "frontend": "grading-folder/frontend/",
@@ -17,393 +17,210 @@
   "criteria": [
     {
       "id": "criterion_1",
-      "title": "Project Planning & Problem Definition",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "gpt_semantic",
-      "unit_test_weight": 0,
-      "gpt_weight": 1.0,
-      "test_files": [],
-      "files_to_analyze": [
-        "grading-folder/README.md",
-        "grading-folder/PLANNING.md",
-        "grading-folder/docs/**/*"
-      ],
-      "gpt_instructions": "Evaluate the clarity and depth of problem definition. Assess if the student clearly identifies a real-world problem with thorough analysis of target users and their needs. Check for detailed feature list, user stories, and well-structured wireframes or sitemap. Look for evidence of strong planning skills and structured thinking. Review documentation files for completeness and quality.",
-      "levels": {
-        "Excellent": "Clearly identifies a real-world problem with thorough analysis of target users and their needs. Includes detailed feature list, user stories, and well-structured wireframes/sitemap demonstrating strong planning skills.",
-        "Good": "Identifies a clear problem with good understanding of users. Features are well-defined with basic wireframes. Minor gaps in planning documentation.",
-        "Fair": "Problem statement is vague or generic. Feature list exists but lacks detail or prioritization. Wireframes are incomplete or unclear.",
-        "Poor": "No clear problem identified or extremely limited planning. Missing wireframes, feature documentation, or evidence of structured thinking."
-      }
-    },
-    {
-      "id": "criterion_2",
-      "title": "Front-End Implementation (React/Next.js)",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "gpt_semantic",
-      "unit_test_weight": 0,
-      "gpt_weight": 1.0,
-      "test_files": [],
-      "files_to_analyze": [
-        "grading-folder/frontend/components/**/*.tsx",
-        "grading-folder/frontend/components/**/*.jsx",
-        "grading-folder/frontend/pages/**/*.tsx",
-        "grading-folder/frontend/pages/**/*.jsx",
-        "grading-folder/frontend/app/**/*.tsx",
-        "grading-folder/frontend/app/**/*.jsx"
-      ],
-      "gpt_instructions": "Assess component architecture quality and organization. Check for proper separation of concerns, component reusability, and clear file structure. Evaluate if components follow React/Next.js best practices. Look for appropriate use of component composition vs. prop drilling. Review state management patterns and whether they're appropriate for the app's complexity. Note any architectural decisions that show advanced understanding or missed opportunities.",
-      "levels": {
-        "Excellent": "Demonstrates mastery of React/Next.js with proper component architecture, state management (useState, useEffect, useContext/Redux), routing, and component reusability. Code is well-organized with clear separation of concerns.",
-        "Good": "Strong React/Next.js implementation with good component structure and state management. Minor issues in organization or missed opportunities for optimization.",
-        "Fair": "Basic React/Next.js functionality present but with structural issues. Limited use of hooks, poor component organization, or excessive prop drilling.",
-        "Poor": "Minimal React/Next.js implementation. Components are poorly structured, state management is absent or broken, or major functionality is missing."
-      }
-    },
-    {
-      "id": "criterion_3",
-      "title": "Back-End Architecture (Node.js/Express/NestJS)",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "gpt_semantic",
-      "unit_test_weight": 0,
-      "gpt_weight": 1.0,
-      "test_files": [],
-      "files_to_analyze": [
-        "grading-folder/backend/routes/**/*.js",
-        "grading-folder/backend/controllers/**/*.js",
-        "grading-folder/backend/middleware/**/*.js",
-        "grading-folder/backend/server.js",
-        "grading-folder/backend/app.js"
-      ],
-      "gpt_instructions": "Evaluate server architecture and organization. Check for RESTful API design principles, proper route organization, and middleware usage. Assess if the code follows MVC or similar architectural patterns. Look for proper separation of concerns between routes, controllers, and business logic. Review error handling implementation and async operation management. Note code organization and maintainability.",
-      "levels": {
-        "Excellent": "Implements robust server architecture with RESTful API design, proper route organization, middleware usage, error handling, and follows MVC or similar architectural patterns. Demonstrates understanding of async operations.",
-        "Good": "Good back-end structure with functional APIs and proper routing. Minor issues in error handling, middleware implementation, or architectural consistency.",
-        "Fair": "Basic server functionality with working endpoints but poor organization. Limited error handling, inconsistent API design, or missing middleware.",
-        "Poor": "Minimal or broken back-end implementation. APIs are non-functional, poorly structured, or demonstrate fundamental misunderstanding of server-side concepts."
-      }
-    },
-    {
-      "id": "criterion_4",
-      "title": "Database Design & Integration",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "gpt_semantic",
-      "unit_test_weight": 0,
-      "gpt_weight": 1.0,
-      "test_files": [],
-      "files_to_analyze": [
-        "grading-folder/backend/models/**/*.js",
-        "grading-folder/backend/database/**/*.js",
-        "grading-folder/backend/config/db.js"
-      ],
-      "gpt_instructions": "Assess database schema design quality. Check for proper data modeling with appropriate relationships (one-to-many, many-to-many), data validation, and indexes where needed. Evaluate if the schema is normalized appropriately and handles edge cases. Look for efficient query patterns and proper use of Mongoose schemas/methods. Review data integrity measures and validation logic.",
-      "levels": {
-        "Excellent": "Excellent database schema design with proper relationships, data validation, and efficient queries. Successfully integrates MongoDB/MySQL with Mongoose/ORM. Implements data integrity and handles edge cases.",
-        "Good": "Good database structure with functional CRUD operations. Minor inefficiencies in schema design or query optimization. Most data operations work correctly.",
-        "Fair": "Basic database connection with simple operations. Schema lacks proper relationships or validation. Some CRUD operations may be incomplete or inefficient.",
-        "Poor": "Poor or missing database integration. Schema is poorly designed, queries fail frequently, or no meaningful data persistence exists."
-      }
-    },
-    {
-      "id": "criterion_5",
-      "title": "Authentication & Authorization",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "gpt_semantic",
-      "unit_test_weight": 0,
-      "gpt_weight": 1.0,
-      "test_files": [],
-      "files_to_analyze": [
-        "grading-folder/backend/middleware/auth.js",
-        "grading-folder/backend/controllers/authController.js",
-        "grading-folder/backend/routes/auth.js"
-      ],
-      "gpt_instructions": "Review authentication implementation quality and security. Check that passwords are properly hashed (not plain text), JWT tokens are implemented correctly, and protected routes are secured. Assess role-based access control if applicable. Look for secure session management and proper token storage practices. Note any security best practices followed or security vulnerabilities present.",
-      "levels": {
-        "Excellent": "Implements secure authentication system with proper password hashing (bcrypt), JWT tokens, protected routes, and role-based access control where appropriate. Sessions are managed securely.",
-        "Good": "Functional authentication with password hashing and basic route protection. Minor security gaps or incomplete session management.",
-        "Fair": "Basic authentication exists but with security concerns. May lack proper password hashing, token management, or route protection.",
-        "Poor": "Authentication is absent, broken, or fundamentally insecure (storing plain text passwords, no route protection, etc.)."
-      }
-    },
-    {
-      "id": "criterion_6",
-      "title": "Front-End/Back-End Integration",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "gpt_semantic",
-      "unit_test_weight": 0,
-      "gpt_weight": 1.0,
-      "test_files": [],
-      "files_to_analyze": [
-        "grading-folder/frontend/services/**/*.js",
-        "grading-folder/frontend/api/**/*.js",
-        "grading-folder/frontend/utils/api.js"
-      ],
-      "gpt_instructions": "Evaluate the quality of API integration code. Check for proper error handling in API calls, appropriate loading states, and proper HTTP method usage. Look for organized API service layers vs. scattered fetch calls. Assess error handling patterns and user feedback mechanisms.",
-      "levels": {
-        "Excellent": "Seamless communication between client and server using Axios/Fetch with proper error handling, loading states, and data synchronization. Demonstrates understanding of async data flow and HTTP methods.",
-        "Good": "Good integration with functional data flow. Minor issues in error handling, loading states, or response processing.",
-        "Fair": "Basic integration working but with noticeable issues. Limited error handling, inconsistent data updates, or poor user feedback during operations.",
-        "Poor": "Poor or broken integration. API calls fail frequently, data doesn't sync properly, or fundamental communication issues exist."
-      }
-    },
-    {
-      "id": "criterion_7",
-      "title": "UI/UX Design & Responsiveness",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "gpt_semantic",
-      "unit_test_weight": 0,
-      "gpt_weight": 1.0,
-      "test_files": [],
-      "files_to_analyze": [
-        "grading-folder/frontend/components/**/*.tsx",
-        "grading-folder/frontend/components/**/*.jsx",
-        "grading-folder/frontend/styles/**/*.css",
-        "grading-folder/frontend/app/globals.css"
-      ],
-      "gpt_instructions": "Assess overall UI/UX quality and design consistency. Evaluate visual appeal, modern design principles, color scheme consistency, typography choices, and spacing. Check for evidence of responsive design implementation (Tailwind classes, CSS media queries, flexbox/grid usage). Review component styling for consistency and reusability. Look for intuitive navigation patterns and user-friendly interfaces. Note if the design appears polished and professional or basic/unrefined.",
-      "levels": {
-        "Excellent": "Exceptional user interface with modern design principles, consistent styling (CSS/Tailwind/styled-components), intuitive navigation, and fully responsive across devices. Demonstrates attention to user experience.",
-        "Good": "Good UI design with responsive layouts and consistent styling. Minor inconsistencies in design or responsiveness on some screen sizes.",
-        "Fair": "Basic functional interface but lacks polish. Limited responsiveness, inconsistent styling, or poor user experience in some areas.",
-        "Poor": "Poor visual design, non-responsive layouts, or interface is difficult to use. Demonstrates minimal application of CSS/styling knowledge."
-      }
-    },
-    {
-      "id": "criterion_8",
-      "title": "Code Quality & Organization",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "gpt_semantic",
-      "unit_test_weight": 0,
-      "gpt_weight": 1.0,
-      "test_files": [],
-      "files_to_analyze": [
-        "grading-folder/frontend/**/*.tsx",
-        "grading-folder/frontend/**/*.jsx",
-        "grading-folder/frontend/**/*.js",
-        "grading-folder/backend/**/*.js"
-      ],
-      "gpt_instructions": "Conduct a comprehensive code quality review. Evaluate naming conventions (variables, functions, components), file organization and structure, code reusability, and DRY principles. Look for code duplication, magic numbers, and code smells. Assess comment quality and code documentation. Check for consistent coding style, proper indentation, and readable code. Note if functions are appropriately sized and have single responsibilities. Identify examples of particularly good or poor code quality.",
-      "levels": {
-        "Excellent": "Excellent code structure with meaningful naming conventions, proper file organization, reusable components/functions, minimal code duplication, and comprehensive comments. Follows best practices throughout.",
-        "Good": "Good code organization with clear structure. Minor issues in naming, some code duplication, or inconsistent patterns. Generally follows best practices.",
-        "Fair": "Basic code organization but with structural issues. Inconsistent naming, significant code duplication, poor file structure, or limited comments.",
-        "Poor": "Poor code quality with disorganized files, unclear naming, excessive duplication, or spaghetti code. Demonstrates lack of understanding of clean code principles."
-      }
-    },
-    {
-      "id": "criterion_9",
-      "title": "TypeScript Implementation (if applicable)",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "hybrid",
-      "unit_test_weight": 0.5,
-      "gpt_weight": 0.5,
-      "test_files": [
-        "tests/typescript/type-checking.test.js",
-        "tests/typescript/compilation.test.js"
-      ],
-      "files_to_analyze": [
-        "grading-folder/frontend/**/*.tsx",
-        "grading-folder/frontend/**/*.ts",
-        "grading-folder/backend/**/*.ts"
-      ],
-      "gpt_instructions": "If the project uses TypeScript, evaluate the quality of type implementation. Check for proper type annotations on functions, components, and variables. Look for custom interfaces and types. Assess use of 'any' type (should be minimal). Review type guards, generics, and advanced TypeScript features if present. If the project does NOT use TypeScript, mark this criterion as N/A or evaluate based on JavaScript code quality instead.",
-      "special_note": "If project does not use TypeScript (.tsx/.ts files), this criterion should be marked as N/A or points redistributed",
-      "levels": {
-        "Excellent": "Comprehensive TypeScript usage with proper type annotations, interfaces, type guards, and generics. Demonstrates strong understanding of static typing benefits. No 'any' types except where absolutely necessary.",
-        "Good": "Good TypeScript implementation with proper typing on most components and functions. Minor use of 'any' types or missing type definitions in some areas.",
-        "Fair": "Basic TypeScript usage but relies heavily on 'any' types or lacks proper interfaces. Type safety benefits are not fully realized.",
-        "Poor": "Minimal TypeScript implementation or project uses JavaScript without demonstrating TypeScript learning."
-      }
-    },
-    {
-      "id": "criterion_10",
-      "title": "Git Version Control",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "unit_test",
-      "unit_test_weight": 1.0,
-      "gpt_weight": 0,
-      "test_files": [
-        "tests/git/commit-history.test.js"
-      ],
-      "files_to_analyze": [],
-      "git_analysis": true,
-      "gpt_instructions": "This criterion is evaluated through git command analysis.",
-      "levels": {
-        "Excellent": "Consistent, meaningful commit history throughout development process. Clear commit messages following conventions. Demonstrates understanding of branching, merging, and proper version control workflow.",
-        "Good": "Regular commits with generally clear messages. Good version control practices with minor inconsistencies.",
-        "Fair": "Infrequent commits or unclear commit messages. Version control used but demonstrates limited understanding of proper Git workflow.",
-        "Poor": "Minimal commit history (few large commits), unclear messages, or no evidence of proper version control usage throughout development."
-      }
-    },
-    {
-      "id": "criterion_11",
-      "title": "Testing & Debugging",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "hybrid",
-      "unit_test_weight": 0.5,
-      "gpt_weight": 0.5,
-      "test_files": [
-        "tests/student-tests/test-existence.test.js",
-        "tests/student-tests/console-errors.test.js"
-      ],
-      "files_to_analyze": [
-        "grading-folder/frontend/**/*.test.js",
-        "grading-folder/frontend/**/*.spec.js",
-        "grading-folder/backend/**/*.test.js",
-        "grading-folder/backend/**/*.spec.js"
-      ],
-      "gpt_instructions": "Evaluate if the student has written their own tests. Check for test file existence, test quality, and coverage of critical functionality. Assess if tests are meaningful (not just placeholder tests). Review test organization and naming. Check if the application runs without console errors. Note the quality and comprehensiveness of their testing approach.",
-      "levels": {
-        "Excellent": "Implements unit tests (Jest) or E2E tests (Playwright) for critical functionality. Application is thoroughly tested with minimal bugs. Console is clean without errors.",
-        "Good": "Application is well-tested manually with few bugs. May lack automated tests but demonstrates thorough debugging and quality assurance.",
-        "Fair": "Basic testing performed but notable bugs remain. Console shows some errors. Limited evidence of systematic testing approach.",
-        "Poor": "Application has significant bugs affecting core functionality. Minimal testing performed. Console shows multiple errors."
-      }
-    },
-    {
-      "id": "criterion_12",
-      "title": "Advanced Features & Innovation",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "gpt_semantic",
-      "unit_test_weight": 0,
-      "gpt_weight": 1.0,
-      "test_files": [],
-      "files_to_analyze": [
-        "grading-folder/frontend/**/*",
-        "grading-folder/backend/**/*"
-      ],
-      "gpt_instructions": "Identify and evaluate advanced features beyond basic CRUD operations. Look for: real-time updates (WebSockets, Socket.io), file upload functionality, third-party API integrations, payment processing, email notifications, search functionality, data visualization, advanced state management, caching strategies, or other sophisticated features. Assess the complexity and implementation quality of these features. Consider if features add genuine value or are just 'feature bloat'.",
-      "levels": {
-        "Excellent": "Goes beyond basic requirements with advanced features like real-time updates (WebSockets), file uploads, third-party API integration, payment processing, email notifications, or other sophisticated functionality.",
-        "Good": "Includes some advanced features beyond core requirements. Demonstrates initiative to learn and implement new concepts.",
-        "Fair": "Meets basic requirements but includes minimal advanced features. Limited exploration beyond course material.",
-        "Poor": "Only implements basic CRUD operations. No attempt to include advanced features or demonstrate independent learning."
-      }
-    },
-    {
-      "id": "criterion_13",
-      "title": "Security Best Practices",
-      "max_points": 4,
+      "title": "TypeScript Full-Stack Implementation",
+      "max_points": 7,
       "weight": 1.0,
       "evaluation_method": "hybrid",
       "unit_test_weight": 0.4,
       "gpt_weight": 0.6,
       "test_files": [
-        "tests/security/env-variables.test.js",
-        "tests/security/sql-injection.test.js",
-        "tests/security/sensitive-data.test.js"
+        "tests/typescript/type-checking.test.js",
+        "tests/typescript/fullstack-consistency.test.js",
+        "tests/typescript/interface-definitions.test.js"
       ],
       "files_to_analyze": [
-        "grading-folder/backend/**/*.js",
-        "grading-folder/frontend/**/*.js"
+        "grading-folder/frontend/**/*.ts",
+        "grading-folder/frontend/**/*.tsx",
+        "grading-folder/backend/**/*.ts",
+        "grading-folder/backend/src/**/*.ts",
+        "grading-folder/shared/types/**/*.ts",
+        "grading-folder/types/**/*.ts"
       ],
-      "gpt_instructions": "Conduct a security review of the codebase. Check for input validation and sanitization, protection against SQL/NoSQL injection, XSS protection measures, CORS configuration, proper use of environment variables for sensitive data, secure HTTP headers, and avoidance of sensitive data exposure in client-side code. Look for security packages usage (helmet, express-validator, etc.). Identify any security vulnerabilities or poor practices.",
+      "gpt_instructions": "Evaluate TypeScript implementation quality across the full stack. Check if TypeScript is used consistently on both frontend and backend with proper compilation configurations. Assess whether core entities (User, Course, Lesson) are defined using TypeScript interfaces with appropriate properties. Verify type safety is enforced between frontend API calls and backend responses. Look for shared type definitions between frontend and backend codebases (in a shared types folder or exported from backend). Evaluate if role-based typing is implemented for Student and Instructor users with proper type discrimination. Check for generic interfaces (e.g., ApiResponse<T>) used for API consistency. Assess if TypeScript actively prevents development-time errors through proper type annotations and strictness settings. Look for proper use of enums, type unions, intersection types, and utility types where appropriate. Note the absence of 'any' types or proper justification when used.",
       "levels": {
-        "Excellent": "Demonstrates strong security awareness with input validation, SQL injection/NoSQL injection prevention, XSS protection, CORS configuration, environment variables for sensitive data, and secure HTTP headers.",
-        "Good": "Good security practices with most vulnerabilities addressed. Minor gaps in validation or configuration.",
-        "Fair": "Basic security measures but with notable vulnerabilities. May expose sensitive data, lack input validation, or have weak security configurations.",
-        "Poor": "Poor security practices. Sensitive data exposed, no input validation, or demonstrates fundamental security misunderstanding."
+        "Excellent": "TypeScript is comprehensively implemented across both frontend and backend with strict type checking enabled. Core entities have well-defined interfaces with all properties properly typed. Shared type definitions exist and are consistently used across the codebase. Role-based typing elegantly differentiates Students and Instructors. Generic interfaces like ApiResponse<T> provide API consistency. Type safety effectively prevents development-time errors with minimal use of 'any' types.",
+        "Good": "Strong TypeScript implementation on both frontend and backend. Core entities are properly typed with interfaces. Type safety is enforced in most areas with minor gaps. Some shared types exist between frontend and backend. Role-based typing is present but may lack sophistication. Generic interfaces are used for some consistency. Minimal 'any' types are present.",
+        "Fair": "Basic TypeScript usage but with significant gaps. Some entities are typed but inconsistently. Type safety is partially implemented with frequent use of 'any' types. Limited or no shared type definitions between frontend and backend. Role-based typing is minimal or poorly implemented. Few or no generic interfaces for API consistency. TypeScript benefits are not fully realized.",
+        "Poor": "Minimal TypeScript implementation or heavy reliance on 'any' types throughout. Core entities lack proper interface definitions. No type safety between frontend and backend. No shared types or role-based typing. Generic interfaces are absent. TypeScript is present in name only without providing meaningful type safety or development-time error prevention."
       }
     },
     {
-      "id": "criterion_14",
-      "title": "Performance & Optimization",
-      "max_points": 4,
-      "weight": 1.0,
-      "evaluation_method": "hybrid",
-      "unit_test_weight": 0.5,
-      "gpt_weight": 0.5,
-      "test_files": [
-        "tests/performance/load-time.test.js",
-        "tests/performance/query-efficiency.test.js"
-      ],
-      "files_to_analyze": [
-        "grading-folder/frontend/**/*",
-        "grading-folder/backend/**/*"
-      ],
-      "gpt_instructions": "Evaluate performance optimization efforts. Look for: optimized images (Next.js Image component), efficient database queries (proper indexing, avoiding N+1 queries), lazy loading implementation, code splitting, memoization (useMemo, useCallback), efficient re-rendering patterns, and bundle size considerations. Check for unnecessary re-renders in React components. Assess if performance best practices are followed.",
-      "levels": {
-        "Excellent": "Application loads quickly with optimized images, efficient queries, lazy loading where appropriate, and minimal unnecessary re-renders. Demonstrates understanding of performance best practices.",
-        "Good": "Good performance with minor optimization opportunities. Application runs smoothly with acceptable load times.",
-        "Fair": "Noticeable performance issues such as slow load times, inefficient queries, or excessive re-renders. Limited optimization applied.",
-        "Poor": "Poor performance with significant lag, inefficient database queries, or application feels sluggish. No evidence of performance consideration."
-      }
-    },
-    {
-      "id": "criterion_15",
-      "title": "Documentation & README",
-      "max_points": 4,
+      "id": "criterion_2",
+      "title": "React Component Architecture & State Management",
+      "max_points": 7,
       "weight": 1.0,
       "evaluation_method": "gpt_semantic",
       "unit_test_weight": 0,
       "gpt_weight": 1.0,
       "test_files": [],
       "files_to_analyze": [
-        "README.md",
-        "grading-folder/README.md",
-        "grading-folder/docs/**/*"
+        "grading-folder/frontend/components/**/*.tsx",
+        "grading-folder/frontend/components/**/*.jsx",
+        "grading-folder/frontend/src/components/**/*.tsx",
+        "grading-folder/frontend/pages/**/*.tsx",
+        "grading-folder/frontend/app/**/*.tsx"
       ],
-      "gpt_instructions": "Evaluate documentation quality and completeness. Check README for: clear project description, comprehensive setup instructions, environment variables template/list, technology stack explanation, features list, usage instructions, and screenshots or demo links. Assess code comments for helpfulness and clarity. Look for API documentation if applicable. Evaluate overall documentation professionalism and usefulness for someone trying to run/understand the project.",
+      "gpt_instructions": "Assess React component architecture quality and TypeScript integration. Evaluate if React components are properly typed using TypeScript with explicit prop types and interfaces. Check that component props and state are explicitly typed with meaningful type names. Review how complex state is handled using typed useState hooks with proper type annotations. Verify event handlers and form submissions use correct React event types (ChangeEvent, FormEvent, MouseEvent, etc.). Assess handling of optional props and default values with TypeScript's optional properties and default parameters. Check for proper loading state implementations with appropriate typing. Evaluate error handling mechanisms such as error boundaries with proper TypeScript typing. Look for component reusability, proper separation of concerns, and clear file structure. Assess use of custom hooks with proper TypeScript typing. Review state management patterns (Context API, Redux, Zustand) and their TypeScript integration.",
       "levels": {
-        "Excellent": "Comprehensive README with project description, setup instructions, environment variables template, tech stack explanation, features list, and screenshots/demo. Code includes helpful comments.",
-        "Good": "Good README with clear setup instructions and project overview. Minor missing details or limited code documentation.",
-        "Fair": "Basic README with minimal information. Setup instructions incomplete or unclear. Limited code documentation.",
-        "Poor": "Missing or extremely limited README. No setup instructions or project documentation."
+        "Excellent": "React components are expertly crafted with comprehensive TypeScript typing. All props and state are explicitly typed with well-named interfaces. Complex state management uses typed useState/useReducer hooks effectively. Event handlers use precise React event types (ChangeEvent<HTMLInputElement>, etc.). Optional props and default values are handled elegantly with TypeScript. Loading states are properly implemented and typed. Error boundaries or comprehensive error handling with proper typing is present. Components are well-organized, reusable, and follow React best practices.",
+        "Good": "Strong React component implementation with good TypeScript typing. Most props and state are properly typed. Event handlers generally use correct types with minor inconsistencies. Loading states are implemented. Some error handling mechanisms exist. Component architecture is solid with good separation of concerns. Minor issues in typing completeness or component organization.",
+        "Fair": "Basic React components with inconsistent TypeScript typing. Some props/state are typed but many use generic or inferred types. Event handlers often use generic types instead of specific React event types. Loading states are partially implemented. Limited error handling. Component organization has structural issues with some code duplication or poor separation of concerns.",
+        "Poor": "Poorly structured React components with minimal or incorrect TypeScript typing. Props and state lack proper type definitions, often using 'any' types. Event handlers are untyped or incorrectly typed. Loading states are absent or broken. No error handling mechanisms. Components are disorganized, lack reusability, or demonstrate fundamental misunderstanding of React patterns and TypeScript integration."
       }
     },
     {
-      "id": "criterion_16",
-      "title": "Deployment & Production Readiness",
-      "max_points": 4,
+      "id": "criterion_3",
+      "title": "Authentication & Role-Based Access Control",
+      "max_points": 7,
+      "weight": 1.0,
+      "evaluation_method": "hybrid",
+      "unit_test_weight": 0.5,
+      "gpt_weight": 0.5,
+      "test_files": [
+        "tests/backend/auth.test.js",
+        "tests/backend/role-based-access.test.js",
+        "tests/backend/middleware.test.js",
+        "tests/integration/auth-flow.test.js"
+      ],
+      "files_to_analyze": [
+        "grading-folder/backend/middleware/auth.ts",
+        "grading-folder/backend/middleware/auth.js",
+        "grading-folder/backend/controllers/authController.ts",
+        "grading-folder/backend/controllers/authController.js",
+        "grading-folder/backend/routes/auth.ts",
+        "grading-folder/frontend/context/AuthContext.tsx",
+        "grading-folder/frontend/context/AuthContext.jsx",
+        "grading-folder/frontend/hooks/useAuth.ts"
+      ],
+      "gpt_instructions": "Evaluate the authentication system and role-based access control implementation with TypeScript integration. Assess if the authentication system is fully typed with TypeScript, including user types, token payloads, and authentication state. Check if authentication state is managed using a typed context, Redux, or equivalent with proper interfaces for user data and auth state. Verify role-based access control properly differentiates Students and Instructors with TypeScript enum or union types. Examine backend middleware that protects instructor-only routes with proper type checking. Assess if the frontend conditionally renders features based on user roles with type-safe role checks. Verify students are prevented from accessing instructor-only functionality at both UI and API levels. Confirm both frontend and backend enforce role validation consistently with shared type definitions. Review password hashing (bcrypt), JWT token implementation, token validation, and secure session management.",
+      "levels": {
+        "Excellent": "Comprehensive authentication system fully typed with TypeScript. Authentication state is elegantly managed using typed Context API or state management with clear interfaces for user and auth state. Role-based access control robustly differentiates Students and Instructors using TypeScript enums or discriminated unions. Backend middleware effectively protects instructor-only routes with type-safe checks. Frontend conditionally renders features with type-safe role validation. Students are completely prevented from accessing instructor-only functionality. Both frontend and backend enforce role validation consistently with shared type definitions. Passwords are properly hashed, JWT tokens are securely implemented.",
+        "Good": "Strong authentication system with good TypeScript typing. Authentication state is well-managed with mostly typed interfaces. Role-based access control differentiates users effectively with some TypeScript support. Backend middleware protects routes adequately. Frontend role-based rendering works well with minor type safety gaps. Role validation is enforced on both frontend and backend with some shared types. Security practices are generally solid.",
+        "Fair": "Basic authentication system with incomplete TypeScript typing. Authentication state management exists but with weak typing or heavy 'any' usage. Role-based access control is present but inconsistently implemented or poorly typed. Backend middleware provides some route protection. Frontend role-based rendering is partial or has security gaps. Role validation may be missing on frontend or backend. Some security concerns with token handling or password management.",
+        "Poor": "Minimal or broken authentication system with little to no TypeScript typing. Authentication state is poorly managed without proper types. Role-based access control is absent, broken, or completely bypassed. Backend route protection is missing or ineffective. Frontend doesn't properly handle role-based rendering. Students can access instructor-only functionality. Major security vulnerabilities exist such as weak password handling, exposed tokens, or lack of role validation."
+      }
+    },
+    {
+      "id": "criterion_4",
+      "title": "API Design & Backend Architecture",
+      "max_points": 7,
+      "weight": 1.0,
+      "evaluation_method": "gpt_semantic",
+      "unit_test_weight": 0,
+      "gpt_weight": 1.0,
+      "test_files": [],
+      "files_to_analyze": [
+        "grading-folder/backend/routes/**/*.ts",
+        "grading-folder/backend/routes/**/*.js",
+        "grading-folder/backend/controllers/**/*.ts",
+        "grading-folder/backend/controllers/**/*.js",
+        "grading-folder/backend/middleware/**/*.ts",
+        "grading-folder/backend/middleware/**/*.js",
+        "grading-folder/backend/server.ts",
+        "grading-folder/backend/app.ts",
+        "grading-folder/backend/src/server.ts"
+      ],
+      "gpt_instructions": "Evaluate backend architecture and API design quality with TypeScript implementation. Assess if the backend follows RESTful API design principles with proper HTTP verbs (GET, POST, PUT, DELETE, PATCH) and resource-based endpoints. Check that routes, controllers, and middleware are logically separated following MVC or similar patterns. Verify the backend is implemented using TypeScript with proper typing for Request, Response, and middleware functions. Assess if request and response objects are properly typed using TypeScript interfaces (DTOs, request bodies, response shapes). Check for correct HTTP status codes (200, 201, 400, 401, 403, 404, 500, etc.) used appropriately. Evaluate centralized error-handling middleware implementation with typed error objects. Verify API endpoints include input validation using libraries like express-validator or Zod with TypeScript. Look for proper async/await usage, error handling patterns, and code organization. Assess API documentation or clear endpoint structure.",
+      "levels": {
+        "Excellent": "Backend architecture is expertly designed with full TypeScript implementation. RESTful API principles are followed consistently with appropriate HTTP verbs and resource naming. Routes, controllers, and middleware are perfectly separated following MVC patterns. Request and response objects are comprehensively typed with clear DTO interfaces. HTTP status codes are used correctly throughout. Centralized error-handling middleware elegantly handles all error types with proper TypeScript error classes. Input validation is thorough using typed validation libraries. Code is well-organized, maintainable, and follows best practices.",
+        "Good": "Strong backend architecture with good TypeScript implementation. RESTful principles are generally followed. Routes, controllers, and middleware are properly separated with minor organizational issues. Most request/response objects are typed. HTTP status codes are mostly correct. Error-handling middleware exists and handles most cases. Input validation is present on critical endpoints. Code organization is good with clear structure.",
+        "Fair": "Basic backend functionality with incomplete TypeScript implementation. Some RESTful principles are followed but inconsistently. Routes, controllers, and middleware separation is unclear or poorly organized. Request/response typing is minimal or uses 'any' frequently. HTTP status codes are used inconsistently. Error-handling is basic or scattered. Input validation is limited. Code organization has structural issues.",
+        "Poor": "Poorly structured backend with minimal TypeScript usage. RESTful principles are ignored or misunderstood. Routes, controllers, and middleware are mixed together without clear separation. Request/response objects are untyped. HTTP status codes are incorrect or inconsistent. Error-handling is absent or broken. No input validation. Code is disorganized and difficult to maintain, demonstrating fundamental misunderstanding of backend architecture."
+      }
+    },
+    {
+      "id": "criterion_5",
+      "title": "Database Design & Mongoose Integration",
+      "max_points": 7,
+      "weight": 1.0,
+      "evaluation_method": "gpt_semantic",
+      "unit_test_weight": 0,
+      "gpt_weight": 1.0,
+      "test_files": [],
+      "files_to_analyze": [
+        "grading-folder/backend/models/**/*.ts",
+        "grading-folder/backend/models/**/*.js",
+        "grading-folder/backend/database/**/*.ts",
+        "grading-folder/backend/config/db.ts",
+        "grading-folder/backend/config/db.js",
+        "grading-folder/backend/src/models/**/*.ts"
+      ],
+      "gpt_instructions": "Assess database design and Mongoose integration with TypeScript. Verify MongoDB is used as the database with proper connection setup. Evaluate how Mongoose schemas are integrated with TypeScript using interfaces and type definitions. Check that models properly extend Mongoose Document interfaces with typed document instances. Assess schema-level validation implementation (required fields, validation rules, custom validators) with TypeScript support. Review relationships between collections defined using references (ObjectId refs) with proper typing. Evaluate population of related data handled with correct TypeScript typing for populated fields. Verify database queries are type-safe using Mongoose TypeScript integration. Assess schema design quality including proper data modeling, normalization, indexing strategies, and efficient query patterns. Look for proper use of Mongoose methods, virtuals, and middleware with TypeScript. Check for data integrity measures and edge case handling.",
+      "levels": {
+        "Excellent": "MongoDB is expertly integrated with Mongoose and TypeScript. Mongoose schemas are comprehensively integrated with TypeScript interfaces extending Document types. Models properly extend Mongoose Document interfaces with full type safety. Schema-level validation is thorough with typed validators. Relationships between collections are well-defined using proper references with typed population. Database queries are completely type-safe leveraging Mongoose TypeScript support. Schema design is excellent with proper normalization, efficient indexes, and optimized query patterns. Data integrity is well-maintained.",
+        "Good": "Good MongoDB and Mongoose integration with TypeScript. Schemas have interfaces with most models properly typed. Schema validation exists with some TypeScript support. Relationships are defined with typed references. Most queries are type-safe. Schema design is solid with functional CRUD operations. Minor inefficiencies in schema design or query optimization may exist.",
+        "Fair": "Basic MongoDB connection with partial Mongoose TypeScript integration. Some schemas have interfaces but typing is inconsistent or incomplete. Models may not properly extend Document interfaces. Schema validation is limited. Relationships exist but typing for population is weak or missing. Queries lack type safety. Schema design has structural issues or lacks proper relationships and validation.",
+        "Poor": "Poor database integration with minimal TypeScript usage. Mongoose schemas lack TypeScript interfaces or use 'any' types extensively. Models don't extend Document interfaces. Schema validation is absent or broken. Relationships are poorly defined or missing. Queries are completely untyped. Schema design is fundamentally flawed with poor data modeling, missing validation, or inefficient patterns demonstrating lack of understanding."
+      }
+    },
+    {
+      "id": "criterion_6",
+      "title": "Dynamic Content & API Integration",
+      "max_points": 6,
+      "weight": 1.0,
+      "evaluation_method": "gpt_semantic",
+      "unit_test_weight": 0,
+      "gpt_weight": 1.0,
+      "test_files": [],
+      "files_to_analyze": [
+        "grading-folder/frontend/pages/**/*.tsx",
+        "grading-folder/frontend/components/**/*.tsx",
+        "grading-folder/frontend/services/**/*.ts",
+        "grading-folder/frontend/api/**/*.ts",
+        "grading-folder/frontend/lib/**/*.ts",
+        "grading-folder/frontend/hooks/**/*.ts"
+      ],
+      "gpt_instructions": "Evaluate how the application handles dynamic content and API integration. Verify the application does not rely on static or hardcoded data, instead fetching from backend APIs. Assess if dynamic data is properly fetched from backend APIs using appropriate methods (Axios, Fetch). Review proper use of useEffect and async patterns for data fetching with correct dependency arrays. Check for proper loading state implementations during API calls with typed loading states. Evaluate error handling for failed API requests with appropriate user feedback and typed error states. Look for evidence of browser developer tools usage for debugging API calls (proper error messages, console logs during development). Assess API integration organization (service layers, custom hooks) with TypeScript. Review data flow patterns and state synchronization between frontend and backend.",
+      "levels": {
+        "Excellent": "Application is completely dynamic with no static or hardcoded data. All content is fetched from well-structured backend APIs. useEffect and async patterns are expertly used for data fetching with proper dependencies. Loading states are comprehensively implemented with proper TypeScript typing. Error handling is robust with user-friendly feedback and typed error states. Evidence shows effective use of developer tools for API debugging. API integration is well-organized using service layers or custom hooks with full TypeScript support.",
+        "Good": "Application is mostly dynamic with minimal hardcoded data. Dynamic data is properly fetched from backend APIs. useEffect and async patterns are correctly used. Loading states are implemented in most places. Error handling exists for API failures with decent user feedback. Some evidence of developer tools usage. API integration is reasonably organized with TypeScript support.",
+        "Fair": "Application has some dynamic content but still relies on significant hardcoded data. Data fetching exists but may be inconsistent or poorly organized. useEffect usage has issues with dependencies or timing. Loading states are partially implemented or missing in key areas. Error handling is basic or inconsistent. Limited evidence of systematic API debugging. API integration lacks organization or TypeScript typing.",
+        "Poor": "Application heavily relies on static or hardcoded data with minimal API integration. Data fetching is broken, missing, or poorly implemented. useEffect is misused or absent. Loading states are missing. Error handling is non-existent, causing poor user experience. No evidence of developer tools usage for debugging. API integration is chaotic, untyped, or demonstrates fundamental misunderstanding of data fetching patterns."
+      }
+    },
+    {
+      "id": "criterion_7",
+      "title": "Deployment & Production Configuration",
+      "max_points": 7,
       "weight": 1.0,
       "evaluation_method": "unit_test",
       "unit_test_weight": 1.0,
       "gpt_weight": 0,
       "test_files": [
         "tests/deployment/url-accessibility.test.js",
-        "tests/deployment/functionality.test.js"
+        "tests/deployment/functionality.test.js",
+        "tests/deployment/production-config.test.js",
+        "tests/deployment/cors-config.test.js"
       ],
       "files_to_analyze": [],
       "deployment_url_file": "DEPLOYMENT_URL.txt",
-      "gpt_instructions": "This criterion is evaluated by testing the deployed application URL.",
+      "gpt_instructions": "This criterion is evaluated through automated testing of the deployed application. Tests verify: application is deployed to production environment, CORS is properly configured, client-side routing works, environment variables are secure, frontend/backend communication works, MongoDB Atlas connection is secure, and production APIs function correctly.",
       "levels": {
-        "Excellent": "Application is successfully deployed to production platform (Netlify, Vercel, Heroku, Render, etc.) with proper environment configuration. Live demo is fully functional and accessible.",
-        "Good": "Application is deployed with minor configuration issues or limited production optimization. Live demo mostly functional.",
-        "Fair": "Deployment attempted but with significant issues. Live demo may have broken features or deployment is incomplete.",
-        "Poor": "Application not deployed or deployment is completely non-functional. No live demo available for testing."
+        "Excellent": "Application is successfully deployed to production platform (Netlify, Vercel, Render, Railway, etc.) with comprehensive configuration. CORS is properly configured for production domains. Client-side routing issues are completely resolved (proper rewrites/redirects). Environment variables are securely managed without exposure. Frontend and backend communicate flawlessly in production. MongoDB Atlas is securely connected with proper authentication. Production APIs are fully tested and function without errors.",
+        "Good": "Application is deployed with good configuration. CORS is properly set up. Client-side routing mostly works with minor issues. Environment variables are handled securely. Frontend/backend communication works with minor hiccups. Database connection is secure. Most production functionality works correctly.",
+        "Fair": "Application is deployed but with significant configuration issues. CORS may cause some errors. Client-side routing has notable problems. Environment variable handling has some security concerns. Frontend/backend communication has intermittent issues. Database connection works but may have configuration problems. Some production features are broken.",
+        "Poor": "Application deployment is non-functional or severely broken. CORS is misconfigured causing major errors. Client-side routing completely fails. Environment variables are exposed or misconfigured. Frontend/backend communication fails. Database connection is broken. Most functionality doesn't work in production, or application is not deployed at all."
       }
     }
   ],
   "scoring_guide": {
-    "excellent": 4.0,
-    "good": 3.0,
-    "fair": 2.0,
-    "poor": 1.0,
+    "excellent": 7.0,
+    "good": 5.25,
+    "fair": 3.5,
+    "poor": 1.75,
     "decimals_allowed": true,
-    "decimal_explanation": "Scores can include decimals (e.g., 2.5, 3.7) when performance falls between two levels"
+    "decimal_explanation": "Scores can include decimals (e.g., 4.5, 6.2) when performance falls between two levels. For 7-point criteria: Excellent=7.0, Good=5.25, Fair=3.5, Poor=1.75. For 6-point criteria: Excellent=6.0, Good=4.5, Fair=3.0, Poor=1.5."
   },
   "grade_scale": {
-    "A": {"min": 57.6, "max": 64},
-    "A-": {"min": 54.4, "max": 57.5},
-    "B+": {"min": 51.2, "max": 54.3},
-    "B": {"min": 48, "max": 51.1},
-    "B-": {"min": 44.8, "max": 47.9},
-    "C+": {"min": 41.6, "max": 44.7},
-    "C": {"min": 38.4, "max": 41.5},
-    "C-": {"min": 35.2, "max": 38.3},
-    "D": {"min": 32, "max": 35.1},
-    "F": {"min": 0, "max": 31.9}
+    "A": {"min": 43.2, "max": 48},
+    "A-": {"min": 40.8, "max": 43.1},
+    "B+": {"min": 38.4, "max": 40.7},
+    "B": {"min": 36, "max": 38.3},
+    "B-": {"min": 33.6, "max": 35.9},
+    "C+": {"min": 31.2, "max": 33.5},
+    "C": {"min": 28.8, "max": 31.1},
+    "C-": {"min": 26.4, "max": 28.7},
+    "D": {"min": 24, "max": 26.3},
+    "F": {"min": 0, "max": 23.9}
   }
 }

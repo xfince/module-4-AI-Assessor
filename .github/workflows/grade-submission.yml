@@ -60,16 +60,16 @@ jobs:
             exit 0
           fi
           
-          # Check for frontend folder
-          if [ ! -d "grading-folder/frontend" ]; then
-            echo "⚠️  WARNING: grading-folder/frontend/ not found"
-            echo "missing_frontend=true" >> $GITHUB_OUTPUT
+          # Check for client folder (frontend)
+          if [ ! -d "grading-folder/client" ]; then
+            echo "⚠️  WARNING: grading-folder/client/ not found"
+            echo "missing_client=true" >> $GITHUB_OUTPUT
           fi
           
-          # Check for backend folder
-          if [ ! -d "grading-folder/backend" ]; then
-            echo "⚠️  WARNING: grading-folder/backend/ not found"
-            echo "missing_backend=true" >> $GITHUB_OUTPUT
+          # Check for server folder (backend)
+          if [ ! -d "grading-folder/server" ]; then
+            echo "⚠️  WARNING: grading-folder/server/ not found"
+            echo "missing_server=true" >> $GITHUB_OUTPUT
           fi
           
           # Check for deployment URL
@@ -106,25 +106,23 @@ jobs:
           cd ..
       
       - name: 📦 Install Frontend Dependencies
-        if: steps.validate.outputs.validation_failed != 'true' && steps.validate.outputs.missing_frontend != 'true'
+        if: steps.validate.outputs.validation_failed != 'true' && steps.validate.outputs.missing_client != 'true'
         continue-on-error: true
         run: |
           echo "📦 Installing frontend dependencies..."
-          if [ -f "package.json" ]; then
-            npm install --legacy-peer-deps || echo "⚠️  Frontend dependencies installation had issues"
+          if [ -d "grading-folder/client" ] && [ -f "grading-folder/client/package.json" ]; then
+            cd grading-folder/client && npm install --legacy-peer-deps || echo "⚠️  Frontend dependencies installation had issues"
+            cd ../..
           fi
       
       - name: 📦 Install Backend Dependencies
-        if: steps.validate.outputs.validation_failed != 'true' && steps.validate.outputs.missing_backend != 'true'
+        if: steps.validate.outputs.validation_failed != 'true' && steps.validate.outputs.missing_server != 'true'
         continue-on-error: true
         run: |
           echo "📦 Installing backend dependencies..."
-          if [ -d "server" ] && [ -f "server/package.json" ]; then
-            cd server && npm install --legacy-peer-deps || echo "⚠️  Backend dependencies installation had issues"
-            cd ..
-          elif [ -d "backend" ] && [ -f "backend/package.json" ]; then
-            cd backend && npm install --legacy-peer-deps || echo "⚠️  Backend dependencies installation had issues"
-            cd ..
+          if [ -d "grading-folder/server" ] && [ -f "grading-folder/server/package.json" ]; then
+            cd grading-folder/server && npm install --legacy-peer-deps || echo "⚠️  Backend dependencies installation had issues"
+            cd ../..
           fi
       
       # ============================================
@@ -132,32 +130,37 @@ jobs:
       # ============================================
       - name: 🏗️  Build Frontend
         id: build_frontend
-        if: steps.validate.outputs.validation_failed != 'true'
+        if: steps.validate.outputs.validation_failed != 'true' && steps.validate.outputs.missing_client != 'true'
         continue-on-error: true
         run: |
           echo "🏗️  Building frontend..."
           
-          # Create .env.local for build if needed
-          if [ ! -f ".env.local" ]; then
-            echo "Creating temporary .env.local for build..."
-            cat > .env.local << EOF
-          NEXT_PUBLIC_API_URL=http://localhost:5000
+          # Create .env for build if needed
+          if [ -d "grading-folder/client" ]; then
+            if [ ! -f "grading-folder/client/.env" ]; then
+              echo "Creating temporary .env for build..."
+              cat > grading-folder/client/.env << EOF
+          VITE_API_URL=http://localhost:5000
           NODE_ENV=production
           EOF
+            fi
+            
+            # Try to build
+            cd grading-folder/client
+            npm run build 2>&1 | tee ../../build.log || {
+              cd ../..
+              echo "❌ Build failed"
+              echo "build_failed=true" >> $GITHUB_OUTPUT
+              echo "build_error<<EOF" >> $GITHUB_OUTPUT
+              tail -50 build.log >> $GITHUB_OUTPUT
+              echo "EOF" >> $GITHUB_OUTPUT
+              exit 0
+            }
+            cd ../..
+            
+            echo "✅ Build successful"
+            echo "build_failed=false" >> $GITHUB_OUTPUT
           fi
-          
-          # Try to build
-          npm run build 2>&1 | tee build.log || {
-            echo "❌ Build failed"
-            echo "build_failed=true" >> $GITHUB_OUTPUT
-            echo "build_error<<EOF" >> $GITHUB_OUTPUT
-            tail -50 build.log >> $GITHUB_OUTPUT
-            echo "EOF" >> $GITHUB_OUTPUT
-            exit 0
-          }
-          
-          echo "✅ Build successful"
-          echo "build_failed=false" >> $GITHUB_OUTPUT
       
       - name: 📊 Build Status Summary
         run: |
@@ -192,8 +195,7 @@ jobs:
           
           # Copy to various locations where it might be needed
           cp .env.test .env || true
-          cp .env.test server/.env 2>/dev/null || true
-          cp .env.test backend/.env 2>/dev/null || true
+          cp .env.test grading-folder/server/.env 2>/dev/null || true
           
           echo "✅ Test environment ready"
       
@@ -349,42 +351,7 @@ jobs:
           fi
       
       # ============================================
-      # STEP 10: TEST DEPLOYMENT
-      # ============================================
-      - name: 🌐 Test Deployment URL
-        id: deployment_test
-        if: steps.validate.outputs.validation_failed != 'true' && steps.validate.outputs.missing_deployment_url != 'true'
-        continue-on-error: true
-        run: |
-          echo "🌐 Testing deployment URL..."
-          
-          if [ -f "DEPLOYMENT_URL.txt" ]; then
-            DEPLOY_URL=$(cat DEPLOYMENT_URL.txt | tr -d '\r\n' | xargs)
-            echo "Testing URL: $DEPLOY_URL"
-            
-            # Install Playwright if not already installed
-            npx playwright install chromium --with-deps
-            
-            # Run deployment tests
-            node grading-scripts/test-deployment.js "$DEPLOY_URL" > deployment-test.json
-            
-            if [ $? -eq 0 ]; then
-              echo "deployment_test_completed=true" >> $GITHUB_OUTPUT
-              echo "## 🌐 Deployment Test" >> $GITHUB_STEP_SUMMARY
-              echo "✅ Deployment URL is accessible" >> $GITHUB_STEP_SUMMARY
-              echo "**URL:** $DEPLOY_URL" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "deployment_test_completed=false" >> $GITHUB_OUTPUT
-              echo "## 🌐 Deployment Test" >> $GITHUB_STEP_SUMMARY
-              echo "❌ Deployment URL test failed" >> $GITHUB_STEP_SUMMARY
-            fi
-          else
-            echo "⚠️  No deployment URL found"
-            echo "deployment_test_completed=false" >> $GITHUB_OUTPUT
-          fi
-      
-      # ============================================
-      # STEP 11: GENERATE FINAL REPORT
+      # STEP 10: GENERATE FINAL REPORT
       # ============================================
       - name: 📊 Generate Final Grading Report
         id: generate_report
@@ -394,7 +361,6 @@ jobs:
           BUILD_FAILED: ${{ steps.build_frontend.outputs.build_failed }}
           UNIT_TESTS_COMPLETED: ${{ steps.unit_tests.outputs.unit_tests_completed }}
           GPT_EVALUATION_COMPLETED: ${{ steps.gpt_evaluation.outputs.gpt_evaluation_completed }}
-          DEPLOYMENT_TEST_COMPLETED: ${{ steps.deployment_test.outputs.deployment_test_completed }}
         run: |
           echo "📊 Generating final grading report..."
           
@@ -404,7 +370,6 @@ jobs:
             --git-analysis=git-analysis.json \
             --code-summaries=code-summaries.json \
             --gpt-evaluation=gpt-evaluation.json \
-            --deployment-test=deployment-test.json \
             --rubric=rubric.json \
             --output=GRADING_REPORT.md
           
@@ -432,7 +397,7 @@ jobs:
           fi
       
       # ============================================
-      # STEP 12: UPLOAD ARTIFACTS
+      # STEP 11: UPLOAD ARTIFACTS
       # ============================================
       - name: 📤 Upload Grading Report
         if: always() && steps.generate_report.outputs.report_generated == 'true'
@@ -452,12 +417,11 @@ jobs:
             git-analysis.json
             code-summaries.json
             gpt-evaluation.json
-            deployment-test.json
             build.log
           retention-days: 90
       
       # ============================================
-      # STEP 13: FINAL STATUS
+      # STEP 12: FINAL STATUS
       # ============================================
       - name: 🎯 Grading Complete
         if: always()

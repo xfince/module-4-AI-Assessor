@@ -25,33 +25,24 @@ async function runUnitTests() {
   console.error('🧪 Running Unit Tests...\n');
 
   // Define all test suites with their criterion mapping
+  // Updated for rubric.json (Module 4 rubric)
   const testSuites = [
-    // Backend Tests
-    { name: 'API Endpoints', file: 'tests/backend/api-endpoints.test.js', criterion: 'criterion_3' },
-    { name: 'Authentication', file: 'tests/backend/auth.test.js', criterion: 'criterion_5' },
-    { name: 'Database', file: 'tests/backend/database.test.js', criterion: 'criterion_4' },
-    { name: 'Middleware', file: 'tests/backend/middleware.test.js', criterion: 'criterion_3' },
-    { name: 'Error Handling', file: 'tests/backend/error-handling.test.js', criterion: 'criterion_3' },
+    // TypeScript Tests - Criterion 1 (Hybrid: 0.4 unit test weight)
+    { name: 'TypeScript Type Checking', file: 'tests/typescript/type-checking.test.js', criterion: 'criterion_1' },
+    { name: 'TypeScript Fullstack Consistency', file: 'tests/typescript/fullstack-consistency.test.js', criterion: 'criterion_1' },
+    { name: 'TypeScript Interface Definitions', file: 'tests/typescript/interface-definitions.test.js', criterion: 'criterion_1' },
     
-    // Integration Tests
-    { name: 'API Integration', file: 'tests/integration/api-calls.test.js', criterion: 'criterion_6' },
-    { name: 'Data Flow', file: 'tests/integration/data-flow.test.js', criterion: 'criterion_6' },
+    // Authentication & RBAC Tests - Criterion 3 (Hybrid: 0.5 unit test weight)
+    { name: 'Authentication', file: 'tests/backend/auth.test.js', criterion: 'criterion_3' },
+    { name: 'Role-Based Access Control', file: 'tests/backend/role-based-access.test.js', criterion: 'criterion_3' },
+    { name: 'Auth Middleware', file: 'tests/backend/middleware.test.js', criterion: 'criterion_3' },
+    { name: 'Auth Integration Flow', file: 'tests/integration/auth-flow.test.js', criterion: 'criterion_3' },
     
-    // Deployment Tests
-    { name: 'Deployment', file: 'tests/deployment/url-accessibility.test.js', criterion: 'criterion_16' },
-    
-    // Performance Tests
-    { name: 'Performance', file: 'tests/performance/load-time.test.js', criterion: 'criterion_14' },
-    
-    // Frontend Tests
-    { name: 'Components', file: 'tests/frontend/components.test.js', criterion: 'criterion_2' },
-    { name: 'Hooks', file: 'tests/frontend/hooks.test.js', criterion: 'criterion_2' },
-    { name: 'Routing', file: 'tests/frontend/routing.test.js', criterion: 'criterion_2' },
-    
-    // System Tests
-    { name: 'Git History', file: 'tests/git/commit-history.test.js', criterion: 'criterion_10' },
-    { name: 'Security', file: 'tests/security/env-variables.test.js', criterion: 'criterion_13' },
-    { name: 'TypeScript & Testing', file: 'tests/typescript/type-checking.test.js', criteria: ['criterion_9', 'criterion_11'] }
+    // Deployment Tests - Criterion 7 (Unit test only: 1.0 weight)
+    { name: 'Deployment URL Accessibility', file: 'tests/deployment/url-accessibility.test.js', criterion: 'criterion_7' },
+    { name: 'Deployment Functionality', file: 'tests/deployment/functionality.test.js', criterion: 'criterion_7' },
+    { name: 'Production Configuration', file: 'tests/deployment/production-config.test.js', criterion: 'criterion_7' },
+    { name: 'CORS Configuration', file: 'tests/deployment/cors-config.test.js', criterion: 'criterion_7' }
   ];
 
   // Run each test suite
@@ -163,16 +154,22 @@ async function runUnitTests() {
 function mapTestsToCriteria(testSuites) {
   const criteriaScores = {};
 
-  // Initialize all criteria
-  for (let i = 1; i <= 16; i++) {
-    criteriaScores[`criterion_${i}`] = {
+  // Initialize all criteria based on rubric.json structure
+  // Criteria 1-5, 7: 7 points each; Criterion 6: 6 points
+  const maxScores = {
+    criterion_1: 7, criterion_2: 7, criterion_3: 7,
+    criterion_4: 7, criterion_5: 7, criterion_6: 6, criterion_7: 7
+  };
+
+  Object.entries(maxScores).forEach(([id, maxScore]) => {
+    criteriaScores[id] = {
       total_tests: 0,
       passed: 0,
       failed: 0,
       score: 0,
-      max_score: 4
+      max_score: maxScore
     };
-  }
+  });
 
   // Map test results to criteria
   Object.entries(testSuites).forEach(([suiteName, suiteResult]) => {
@@ -196,19 +193,18 @@ function mapTestsToCriteria(testSuites) {
     }
   });
 
-  // Calculate scores (0-4 scale based on pass percentage)
+  // Calculate scores based on pass percentage
+  // Scale dynamically based on max_score (6 or 7 points)
   Object.values(criteriaScores).forEach(criterion => {
     if (criterion.total_tests > 0) {
       const passRate = criterion.passed / criterion.total_tests;
+      const maxScore = criterion.max_score;
       
-      // Scale to 0-4
-      if (passRate >= 0.9) criterion.score = 4.0;      // Excellent: 90%+
-      else if (passRate >= 0.75) criterion.score = 3.5; // Good-Excellent: 75-89%
-      else if (passRate >= 0.6) criterion.score = 3.0;  // Good: 60-74%
-      else if (passRate >= 0.5) criterion.score = 2.5;  // Fair-Good: 50-59%
-      else if (passRate >= 0.4) criterion.score = 2.0;  // Fair: 40-49%
-      else if (passRate >= 0.25) criterion.score = 1.5; // Poor-Fair: 25-39%
-      else criterion.score = 1.0;                        // Poor: <25%
+      // Scale based on max score (proportional to 7-point or 6-point scale)
+      if (passRate >= 0.9) criterion.score = maxScore;                    // Excellent: 90%+
+      else if (passRate >= 0.75) criterion.score = maxScore * 0.75;       // Good: 75-89%
+      else if (passRate >= 0.5) criterion.score = maxScore * 0.5;         // Fair: 50-74%
+      else criterion.score = maxScore * 0.25;                             // Poor: <50%
     }
   });
 

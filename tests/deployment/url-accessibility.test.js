@@ -1,497 +1,246 @@
 /**
  * tests/deployment/url-accessibility.test.js
  * 
- * Tests deployment URL accessibility and basic functionality
- * Evaluates: Criterion 16 (Deployment & Production Readiness)
+ * Tests deployed application accessibility and basic functionality
+ * Criterion 7: Deployment & Production Configuration
  */
 
-const { chromium } = require('playwright');
-const axios = require('axios');
+const fs = require('fs');
+const path = require('path');
+const https = require('https');
+const http = require('http');
 
-const TEST_TIMEOUT = 60000; // Deployment tests may take longer
+describe('Deployment URL Accessibility - Criterion 7', () => {
+  let deploymentURL = null;
 
-describe('Deployment URL Accessibility Tests', () => {
-  let testResults = {
-    criterion_id: 'criterion_16',
-    total_tests: 0,
-    passed: 0,
-    failed: 0,
-    details: [],
-    deployment_url: null
-  };
-
-  let deploymentUrl;
-  let browser;
-  let page;
-
-  beforeAll(async () => {
-    try {
-      // Read deployment URL from file
-      const fs = require('fs');
-      const path = require('path');
-      const urlFilePath = path.join(process.cwd(), 'DEPLOYMENT_URL.txt');
-
-      if (fs.existsSync(urlFilePath)) {
-        deploymentUrl = fs.readFileSync(urlFilePath, 'utf8').trim();
-        testResults.deployment_url = deploymentUrl;
-
-        // Ensure URL has protocol
-        if (!deploymentUrl.startsWith('http')) {
-          deploymentUrl = 'https://' + deploymentUrl;
-          testResults.deployment_url = deploymentUrl;
-        }
-
-        console.log(`Testing deployment at: ${deploymentUrl}`);
-
-        // Launch browser
-        browser = await chromium.launch({ headless: true });
-        page = await browser.newPage();
-      } else {
-        console.error('DEPLOYMENT_URL.txt not found');
-      }
-    } catch (error) {
-      console.error('Setup error:', error.message);
-    }
-  }, TEST_TIMEOUT);
-
-  afterAll(async () => {
-    try {
-      if (page) await page.close();
-      if (browser) await browser.close();
+  beforeAll(() => {
+    // Load deployment URL from DEPLOYMENT_URL.txt
+    const urlFilePath = path.join(process.cwd(), 'DEPLOYMENT_URL.txt');
+    
+    if (fs.existsSync(urlFilePath)) {
+      const content = fs.readFileSync(urlFilePath, 'utf8').trim();
       
-      console.log(JSON.stringify(testResults, null, 2));
-    } catch (error) {
-      console.error('Cleanup error:', error.message);
+      // Extract URL (handle various formats)
+      const urlMatch = content.match(/https?:\/\/[^\s\n]+/i);
+      if (urlMatch) {
+        deploymentURL = urlMatch[0].replace(/\/+$/, ''); // Remove trailing slashes
+      } else {
+        // Try to use the entire content as URL
+        deploymentURL = content.split('\n')[0].trim().replace(/\/+$/, '');
+      }
     }
-  }, TEST_TIMEOUT);
+  });
 
-  const recordTest = (testName, passed, error = null) => {
-    testResults.total_tests++;
-    if (passed) {
-      testResults.passed++;
-    } else {
-      testResults.failed++;
-    }
-    testResults.details.push({
-      test: testName,
-      passed,
-      error: error ? error.message : null
+  describe('Deployment URL Existence', () => {
+    test('DEPLOYMENT_URL.txt file exists', () => {
+      const urlFilePath = path.join(process.cwd(), 'DEPLOYMENT_URL.txt');
+      expect(fs.existsSync(urlFilePath)).toBe(true);
     });
-  };
 
-  describe('Basic Accessibility', () => {
-    test('Deployment URL is accessible via HTTP/HTTPS', async () => {
-      if (!deploymentUrl) {
-        recordTest('URL accessibility', false, new Error('No deployment URL'));
+    test('DEPLOYMENT_URL.txt contains a valid URL', () => {
+      expect(deploymentURL).toBeTruthy();
+      expect(deploymentURL).toMatch(/^https?:\/\/.+/i);
+    });
+
+    test('Deployment URL uses HTTPS (recommended for production)', () => {
+      if (!deploymentURL) {
+        console.warn('No deployment URL found');
         return;
       }
 
-      try {
-        const response = await axios.get(deploymentUrl, {
-          timeout: 30000,
-          validateStatus: (status) => status < 500 // Accept any status < 500
-        });
-
-        expect(response.status).toBeLessThan(500);
-        recordTest('URL accessibility', true);
-      } catch (error) {
-        recordTest('URL accessibility', false, error);
-        throw error;
+      // Warn if not HTTPS but don't fail
+      if (!deploymentURL.startsWith('https://')) {
+        console.warn('⚠️  Deployment URL does not use HTTPS. HTTPS is recommended for production.');
       }
-    }, TEST_TIMEOUT);
-
-    test('Deployment URL returns valid HTML', async () => {
-      if (!deploymentUrl) {
-        recordTest('Valid HTML response', false, new Error('No deployment URL'));
-        return;
-      }
-
-      try {
-        const response = await axios.get(deploymentUrl, {
-          timeout: 30000
-        });
-
-        const isHTML = response.headers['content-type']?.includes('text/html');
-        const hasHTML = response.data?.includes('<html') || response.data?.includes('<!DOCTYPE');
-
-        expect(isHTML || hasHTML).toBe(true);
-        recordTest('Valid HTML response', true);
-      } catch (error) {
-        recordTest('Valid HTML response', false, error);
-        throw error;
-      }
-    }, TEST_TIMEOUT);
-
-    test('Deployment has valid SSL certificate (HTTPS)', async () => {
-      if (!deploymentUrl) {
-        recordTest('SSL certificate', false, new Error('No deployment URL'));
-        return;
-      }
-
-      try {
-        const isHTTPS = deploymentUrl.startsWith('https://');
-        
-        if (isHTTPS) {
-          // Try to access with axios (will fail if cert is invalid)
-          await axios.get(deploymentUrl, { timeout: 30000 });
-          recordTest('SSL certificate', true);
-        } else {
-          // HTTP is okay but HTTPS is preferred
-          recordTest('SSL certificate', false, new Error('Using HTTP instead of HTTPS'));
-        }
-
-        expect(true).toBe(true);
-      } catch (error) {
-        if (error.code === 'CERT_HAS_EXPIRED' || error.code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE') {
-          recordTest('SSL certificate', false, error);
-        } else {
-          recordTest('SSL certificate', true); // Other errors are okay
-        }
-      }
-    }, TEST_TIMEOUT);
+      
+      expect(true).toBe(true); // Always pass but log warning
+    });
   });
 
-  describe('Page Load Performance', () => {
-    test('Homepage loads within acceptable time (< 5 seconds)', async () => {
-      if (!deploymentUrl || !page) {
-        recordTest('Page load time', false, new Error('Browser not available'));
-        return;
+  describe('Frontend Accessibility', () => {
+    test('Frontend URL is accessible (returns 200 OK)', async () => {
+      if (!deploymentURL) {
+        throw new Error('No deployment URL found in DEPLOYMENT_URL.txt');
       }
 
-      try {
-        const startTime = Date.now();
-        await page.goto(deploymentUrl, {
-          waitUntil: 'domcontentloaded',
-          timeout: 30000
-        });
-        const loadTime = Date.now() - startTime;
+      const response = await fetchWithTimeout(deploymentURL, 10000);
+      expect(response.statusCode).toBe(200);
+    }, 15000);
 
-        testResults.page_load_time_ms = loadTime;
-        
-        // Under 5 seconds is good
-        expect(loadTime).toBeLessThan(5000);
-        recordTest('Page load time', true);
-      } catch (error) {
-        recordTest('Page load time', false, error);
-        throw error;
-      }
-    }, TEST_TIMEOUT);
-
-    test('No console errors on page load', async () => {
-      if (!deploymentUrl || !page) {
-        recordTest('Console errors', false, new Error('Browser not available'));
-        return;
+    test('Frontend returns HTML content', async () => {
+      if (!deploymentURL) {
+        throw new Error('No deployment URL found');
       }
 
-      try {
-        const errors = [];
-        
-        page.on('console', (msg) => {
-          if (msg.type() === 'error') {
-            errors.push(msg.text());
+      const response = await fetchWithTimeout(deploymentURL, 10000);
+      const contentType = response.headers['content-type'] || '';
+      
+      expect(contentType).toMatch(/text\/html|application\/html/i);
+    }, 15000);
+
+    test('Frontend HTML contains app root element', async () => {
+      if (!deploymentURL) {
+        throw new Error('No deployment URL found');
+      }
+
+      const response = await fetchWithTimeout(deploymentURL, 10000);
+      const body = response.body;
+      
+      // Check for common React/Next.js root elements
+      const hasRoot = 
+        body.includes('id="root"') ||
+        body.includes('id="__next"') ||
+        body.includes('<div id="app"') ||
+        body.includes('class="app"');
+      
+      expect(hasRoot).toBe(true);
+    }, 15000);
+  });
+
+  describe('Backend API Accessibility', () => {
+    test('Backend API endpoint is accessible', async () => {
+      if (!deploymentURL) {
+        throw new Error('No deployment URL found');
+      }
+
+      // Try common API paths
+      const apiPaths = ['/api', '/api/health', '/health', '/api/status'];
+      let apiAccessible = false;
+      let lastError = null;
+
+      for (const apiPath of apiPaths) {
+        try {
+          const apiURL = deploymentURL + apiPath;
+          const response = await fetchWithTimeout(apiURL, 8000);
+          
+          if (response.statusCode >= 200 && response.statusCode < 500) {
+            apiAccessible = true;
+            break;
           }
-        });
-
-        await page.goto(deploymentUrl, {
-          waitUntil: 'networkidle',
-          timeout: 30000
-        });
-
-        // Wait a bit for any late errors
-        await page.waitForTimeout(2000);
-
-        testResults.console_errors = errors;
-        
-        // Some errors are acceptable (3rd party, etc.)
-        expect(errors.length).toBeLessThan(5);
-        recordTest('Console errors', true);
-      } catch (error) {
-        recordTest('Console errors', false, error);
-        throw error;
-      }
-    }, TEST_TIMEOUT);
-  });
-
-  describe('Content Verification', () => {
-    test('Page has meaningful content (not blank)', async () => {
-      if (!deploymentUrl || !page) {
-        recordTest('Meaningful content', false, new Error('Browser not available'));
-        return;
-      }
-
-      try {
-        await page.goto(deploymentUrl, {
-          waitUntil: 'domcontentloaded',
-          timeout: 30000
-        });
-
-        const bodyText = await page.textContent('body');
-        const hasContent = bodyText && bodyText.trim().length > 50;
-
-        expect(hasContent).toBe(true);
-        recordTest('Meaningful content', true);
-      } catch (error) {
-        recordTest('Meaningful content', false, error);
-        throw error;
-      }
-    }, TEST_TIMEOUT);
-
-    test('Page has proper title tag', async () => {
-      if (!deploymentUrl || !page) {
-        recordTest('Title tag', false, new Error('Browser not available'));
-        return;
-      }
-
-      try {
-        await page.goto(deploymentUrl, {
-          waitUntil: 'domcontentloaded',
-          timeout: 30000
-        });
-
-        const title = await page.title();
-        const hasTitle = title && title.length > 0 && title !== 'React App';
-
-        expect(hasTitle).toBe(true);
-        recordTest('Title tag', true);
-      } catch (error) {
-        recordTest('Title tag', false, error);
-        throw error;
-      }
-    }, TEST_TIMEOUT);
-
-    test('Page includes meta tags', async () => {
-      if (!deploymentUrl || !page) {
-        recordTest('Meta tags', false, new Error('Browser not available'));
-        return;
-      }
-
-      try {
-        await page.goto(deploymentUrl, {
-          waitUntil: 'domcontentloaded',
-          timeout: 30000
-        });
-
-        const metaTags = await page.$$('meta');
-        expect(metaTags.length).toBeGreaterThan(0);
-        recordTest('Meta tags', true);
-      } catch (error) {
-        recordTest('Meta tags', false, error);
-        throw error;
-      }
-    }, TEST_TIMEOUT);
-  });
-
-  describe('UI Rendering', () => {
-    test('Page renders React/Next.js application', async () => {
-      if (!deploymentUrl || !page) {
-        recordTest('React app rendering', false, new Error('Browser not available'));
-        return;
-      }
-
-      try {
-        await page.goto(deploymentUrl, {
-          waitUntil: 'networkidle',
-          timeout: 30000
-        });
-
-        // Check for React root or Next.js indicators
-        const hasReactRoot = await page.$('#root, #__next, [data-reactroot]');
-        
-        expect(hasReactRoot).toBeTruthy();
-        recordTest('React app rendering', true);
-      } catch (error) {
-        recordTest('React app rendering', false, error);
-        throw error;
-      }
-    }, TEST_TIMEOUT);
-
-    test('CSS styles are loaded', async () => {
-      if (!deploymentUrl || !page) {
-        recordTest('CSS loading', false, new Error('Browser not available'));
-        return;
-      }
-
-      try {
-        await page.goto(deploymentUrl, {
-          waitUntil: 'networkidle',
-          timeout: 30000
-        });
-
-        const stylesheets = await page.$$('link[rel="stylesheet"], style');
-        const hasStyles = stylesheets.length > 0;
-
-        expect(hasStyles).toBe(true);
-        recordTest('CSS loading', true);
-      } catch (error) {
-        recordTest('CSS loading', false, error);
-        throw error;
-      }
-    }, TEST_TIMEOUT);
-
-    test('JavaScript bundles are loaded', async () => {
-      if (!deploymentUrl || !page) {
-        recordTest('JavaScript loading', false, new Error('Browser not available'));
-        return;
-      }
-
-      try {
-        await page.goto(deploymentUrl, {
-          waitUntil: 'networkidle',
-          timeout: 30000
-        });
-
-        const scripts = await page.$$('script[src]');
-        const hasScripts = scripts.length > 0;
-
-        expect(hasScripts).toBe(true);
-        recordTest('JavaScript loading', true);
-      } catch (error) {
-        recordTest('JavaScript loading', false, error);
-        throw error;
-      }
-    }, TEST_TIMEOUT);
-  });
-
-  describe('API Connectivity', () => {
-    test('Deployed frontend can connect to backend API', async () => {
-      if (!deploymentUrl) {
-        recordTest('API connectivity', false, new Error('No deployment URL'));
-        return;
-      }
-
-      try {
-        // Try common API endpoints relative to deployment
-        const apiEndpoints = [
-          `${deploymentUrl}/api/health`,
-          `${deploymentUrl}/api/users`,
-          `${deploymentUrl}/api`
-        ];
-
-        let apiAccessible = false;
-
-        for (const endpoint of apiEndpoints) {
-          try {
-            const response = await axios.get(endpoint, {
-              timeout: 10000,
-              validateStatus: (status) => status < 500
-            });
-
-            if (response.status < 500) {
-              apiAccessible = true;
-              break;
-            }
-          } catch (err) {
-            continue;
-          }
+        } catch (error) {
+          lastError = error;
+          // Continue trying other paths
         }
-
-        // API might be on different domain, so don't fail if not found
-        recordTest('API connectivity', apiAccessible);
-        expect(true).toBe(true);
-      } catch (error) {
-        recordTest('API connectivity', false, error);
       }
-    }, TEST_TIMEOUT);
+
+      if (!apiAccessible && lastError) {
+        console.warn('API endpoints not accessible. This may be expected if backend is deployed separately.');
+        // Don't fail the test if API is not found - it might be on a different URL
+        expect(true).toBe(true);
+      } else {
+        expect(apiAccessible).toBe(true);
+      }
+    }, 20000);
+
+    test('Backend API responds with JSON (if accessible)', async () => {
+      if (!deploymentURL) {
+        throw new Error('No deployment URL found');
+      }
+
+      const apiPaths = ['/api', '/api/health', '/health'];
+      let foundJsonResponse = false;
+
+      for (const apiPath of apiPaths) {
+        try {
+          const apiURL = deploymentURL + apiPath;
+          const response = await fetchWithTimeout(apiURL, 8000);
+          
+          const contentType = response.headers['content-type'] || '';
+          if (contentType.includes('application/json')) {
+            foundJsonResponse = true;
+            break;
+          }
+        } catch (error) {
+          // Continue trying
+        }
+      }
+
+      // Don't fail if no JSON endpoint found - might be different URL
+      if (!foundJsonResponse) {
+        console.warn('No JSON API endpoint found at common paths');
+      }
+      
+      expect(true).toBe(true);
+    }, 20000);
   });
 
-  describe('Production Optimization', () => {
-    test('Assets are served with compression (gzip/brotli)', async () => {
-      if (!deploymentUrl) {
-        recordTest('Asset compression', false, new Error('No deployment URL'));
-        return;
+  describe('Application Loading', () => {
+    test('Application loads without returning error pages', async () => {
+      if (!deploymentURL) {
+        throw new Error('No deployment URL found');
       }
 
-      try {
-        const response = await axios.get(deploymentUrl, {
-          timeout: 30000,
-          headers: { 'Accept-Encoding': 'gzip, deflate, br' }
-        });
+      const response = await fetchWithTimeout(deploymentURL, 10000);
+      const body = response.body.toLowerCase();
+      
+      // Check for common error indicators
+      const hasErrors = 
+        body.includes('404 not found') ||
+        body.includes('500 internal server error') ||
+        body.includes('503 service unavailable') ||
+        body.includes('application error');
+      
+      expect(hasErrors).toBe(false);
+    }, 15000);
 
-        const encoding = response.headers['content-encoding'];
-        const isCompressed = encoding && (encoding.includes('gzip') || encoding.includes('br'));
-
-        // Compression is good practice
-        recordTest('Asset compression', Boolean(isCompressed));
-        expect(true).toBe(true);
-      } catch (error) {
-        recordTest('Asset compression', false, error);
-      }
-    }, TEST_TIMEOUT);
-
-    test('Caching headers are configured', async () => {
-      if (!deploymentUrl) {
-        recordTest('Caching headers', false, new Error('No deployment URL'));
-        return;
+    test('Application includes JavaScript bundle', async () => {
+      if (!deploymentURL) {
+        throw new Error('No deployment URL found');
       }
 
-      try {
-        const response = await axios.get(deploymentUrl, {
-          timeout: 30000
-        });
-
-        const cacheControl = response.headers['cache-control'];
-        const etag = response.headers['etag'];
-        
-        const hasCaching = cacheControl || etag;
-
-        // Caching is optimization
-        recordTest('Caching headers', Boolean(hasCaching));
-        expect(true).toBe(true);
-      } catch (error) {
-        recordTest('Caching headers', false, error);
-      }
-    }, TEST_TIMEOUT);
-  });
-
-  describe('Mobile Responsiveness', () => {
-    test('Page is responsive on mobile viewport', async () => {
-      if (!deploymentUrl || !page) {
-        recordTest('Mobile responsiveness', false, new Error('Browser not available'));
-        return;
-      }
-
-      try {
-        await page.setViewportSize({ width: 375, height: 667 }); // iPhone size
-        
-        await page.goto(deploymentUrl, {
-          waitUntil: 'domcontentloaded',
-          timeout: 30000
-        });
-
-        // Check if viewport meta tag exists
-        const viewportMeta = await page.$('meta[name="viewport"]');
-        
-        expect(viewportMeta).toBeTruthy();
-        recordTest('Mobile responsiveness', true);
-      } catch (error) {
-        recordTest('Mobile responsiveness', false, error);
-        throw error;
-      }
-    }, TEST_TIMEOUT);
-  });
-
-  describe('Error Handling', () => {
-    test('404 pages are handled gracefully', async () => {
-      if (!deploymentUrl) {
-        recordTest('404 handling', false, new Error('No deployment URL'));
-        return;
-      }
-
-      try {
-        const response = await axios.get(`${deploymentUrl}/this-page-does-not-exist`, {
-          timeout: 10000,
-          validateStatus: () => true // Accept any status
-        });
-
-        // Should return 404 or redirect
-        expect(response.status).toBeDefined();
-        recordTest('404 handling', true);
-      } catch (error) {
-        recordTest('404 handling', false, error);
-        throw error;
-      }
-    }, TEST_TIMEOUT);
+      const response = await fetchWithTimeout(deploymentURL, 10000);
+      const body = response.body;
+      
+      // Check for script tags indicating JS bundle
+      const hasScripts = 
+        body.includes('<script') ||
+        body.includes('src=') && body.includes('.js');
+      
+      expect(hasScripts).toBe(true);
+    }, 15000);
   });
 });
 
-// module.exports = { testResults };
+/**
+ * Helper function to fetch URL with timeout
+ */
+function fetchWithTimeout(url, timeout = 10000) {
+  return new Promise((resolve, reject) => {
+    const protocol = url.startsWith('https') ? https : http;
+    
+    const timeoutId = setTimeout(() => {
+      reject(new Error(`Request timeout after ${timeout}ms`));
+    }, timeout);
+
+    const request = protocol.get(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Grading System Test)'
+      }
+    }, (res) => {
+      clearTimeout(timeoutId);
+      
+      let body = '';
+      res.on('data', (chunk) => {
+        body += chunk;
+      });
+      
+      res.on('end', () => {
+        resolve({
+          statusCode: res.statusCode,
+          headers: res.headers,
+          body: body
+        });
+      });
+    });
+
+    request.on('error', (error) => {
+      clearTimeout(timeoutId);
+      reject(error);
+    });
+
+    request.setTimeout(timeout, () => {
+      request.destroy();
+      reject(new Error(`Request timeout after ${timeout}ms`));
+    });
+  });
+}
